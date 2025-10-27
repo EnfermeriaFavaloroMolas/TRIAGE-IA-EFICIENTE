@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COMPLEJO SANITARIO FAVALORO MOLAS - TRIAGE AVANZADO CON IA COLECTIVA</title>
+    <style>
+        :root {
+            --rojo: #ff4444;
+            --naranja: #ff8800;
+            --amarillo: #ffcc00;
+            --verde: #44cc44;
+            --azul: #4488ff;
+            --gris: #cccccc;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #ddd;
+        }
+        
+        h1 {
+            color: #003366;
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+        }
+        
+        h2 {
+            color: #0066aa;
+            font-size: 1.5rem;
+            font-weight: normal;
+        }
+        
+        .triage-flotante {
+            position: sticky;
+            top: 10px;
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            z-index: 100;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .triage-color {
+            width: 100%;
+            height: 30px;
+            border-radius: 5px;
+            margin: 10px 0;
+            transition: background-color 0.5s ease;
+        }
+        
+        .triage-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+        
+        .triage-info div {
+            flex: 1;
+            text-align: center;
+            padding: 0 5px;
+        }
+        
+        .estadisticas-colectivas {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .estadisticas-colectivas h3 {
+            color: white;
+            margin-bottom: 10px;
+        }
+        
+        .estadisticas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .estadistica-item {
+            background: rgba(255,255,255,0.2);
+            padding: 10px;
+            border-radius: 5px;
+        }
+        
+        .formulario-triage {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .seccion {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .seccion:last-child {
+            border-bottom: none;
+        }
+        
+        h3 {
+            color: #003366;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        
+        .grupo-input {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        
+        .escala-item {
+            margin-bottom: 10px;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+        
+        .escala-item label {
+            font-weight: normal;
+            display: flex;
+            align-items: center;
+        }
+        
+        .escala-item input {
+            width: auto;
+            margin-right: 10px;
+        }
+        
+        .botones {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        #btn-calcular {
+            background-color: #0066aa;
+            color: white;
+        }
+        
+        #btn-calcular:hover {
+            background-color: #004477;
+        }
+        
+        #btn-reiniciar {
+            background-color: #cccccc;
+            color: #333;
+        }
+        
+        #btn-reiniciar:hover {
+            background-color: #aaaaaa;
+        }
+        
+        .resultado {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            background-color: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .diagnostico-enfermeria {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f0f8ff;
+            border-radius: 5px;
+            border-left: 4px solid #0066aa;
+        }
+        
+        .informe-completo {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        
+        .informe-seccion {
+            margin-bottom: 15px;
+        }
+        
+        .informe-seccion h4 {
+            color: #003366;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+        
+        .informe-seccion p {
+            margin-bottom: 5px;
+            line-height: 1.4;
+        }
+        
+        .boton-copiar {
+            background-color: #28a745;
+            color: white;
+            margin-top: 10px;
+        }
+        
+        .boton-copiar:hover {
+            background-color: #218838;
+        }
+        
+        .alerta-copiado {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            text-align: center;
+            display: none;
+        }
+        
+        .recomendacion-ia {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #fff3cd;
+            border-radius: 5px;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .cargando-ia {
+            text-align: center;
+            padding: 10px;
+            color: #0066aa;
+        }
+        
+        .contribucion-ia {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #e8f5e8;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        
+        .estado-conexion {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            z-index: 1000;
+        }
+        
+        .conectado {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .desconectado {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            color: #666;
+            font-style: italic;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            h2 {
+                font-size: 1.3rem;
+            }
+            
+            .triage-info {
+                flex-direction: column;
+            }
+            
+            .triage-info div {
+                margin-bottom: 10px;
+            }
+            
+            .estadisticas-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .botones {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+            
+            .estado-conexion {
+                position: relative;
+                top: 0;
+                right: 0;
+                margin-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="estado-conexion" id="estado-conexion">
+        <!-- Se actualizará dinámicamente -->
+    </div>
+    
+    <header>
+        <h1>COMPLEJO SANITARIO FAVALORO MOLAS</h1>
+        <h2>SISTEMA DE TRIAGE AVANZADO CON IA COLECTIVA</h2>
+    </header>
+    
+    <div class="estadisticas-colectivas">
+        <h3>📊 SISTEMA DE IA COLECTIVA PROVINCIAL</h3>
+        <div class="estadisticas-grid" id="estadisticas-colectivas">
+            <div class="estadistica-item">
+                <div>Casos Totales</div>
+                <div id="total-casos">Cargando...</div>
+            </div>
+            <div class="estadistica-item">
+                <div>Usuarios Activos</div>
+                <div id="usuarios-activos">Cargando...</div>
+            </div>
+            <div class="estadistica-item">
+                <div>Eficiencia IA</div>
+                <div id="eficiencia-ia">Cargando...</div>
+            </div>
+            <div class="estadistica-item">
+                <div>Actualización</div>
+                <div id="ultima-actualizacion">Cargando...</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="triage-flotante">
+        <h3>NIVEL DE TRIAGE ACTUAL</h3>
+        <div class="triage-color" id="color-triage"></div>
+        <div class="triage-info">
+            <div>
+                <strong>Prioridad:</strong>
+                <span id="prioridad-triage">No determinado</span>
+            </div>
+            <div>
+                <strong>Tiempo espera:</strong>
+                <span id="tiempo-triage">-</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="formulario-triage">
+        <form id="form-triage">
+            <div class="seccion">
+                <h3>DATOS DEL PACIENTE</h3>
+                <div class="grupo-input">
+                    <label for="nombre">Nombre completo</label>
+                    <input type="text" id="nombre" name="nombre">
+                </div>
+                
+                <div class="grupo-input">
+                    <label for="edad">Edad</label>
+                    <input type="number" id="edad" name="edad" min="0" max="120">
+                </div>
+                
+                <div class="grupo-input">
+                    <label for="genero">Género</label>
+                    <select id="genero" name="genero">
+                        <option value="">Seleccione</option>
+                        <option value="masculino">Masculino</option>
+                        <option value="femenino">Femenino</option>
+                        <option value="otro">Otro</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="seccion">
+                <h3>SIGNOS VITALES</h3>
+                <div class="grupo-input">
+                    <label for="frecuencia-cardiaca">Frecuencia cardíaca (lpm)</label>
+                    <input type="number" id="frecuencia-cardiaca" name="frecuencia-cardiaca" min="0" max="300">
+                </div>
+                
+                <div class="grupo-input">
+                    <label for="presion-arterial">Presión arterial (mmHg)</label>
+                    <input type="text" id="presion-arterial" name="presion-arterial" placeholder="Ej: 120/80">
+                </div>
+                
+                <div class="grupo-input">
+                    <label for="frecuencia-respiratoria">Frecuencia respiratoria (rpm)</label>
+                    <input type="number" id="frecuencia-respiratoria" name="frecuencia-respiratoria" min="0" max="60">
+                </div>
+                
+                <div class="grupo-input">
+                    <label for="temperatura">Temperatura (°C)</label>
+                    <input type="number" id="temperatura" name="temperatura" min="30" max="45" step="0.1">
+                </div>
+                
+                <div class="grupo-input">
+                    <label for="saturacion-oxigeno">Saturación de oxígeno (%)</label>
+                    <input type="number" id="saturacion-oxigeno" name="saturacion-oxigeno" min="0" max="100">
+                </div>
+            </div>
+            
+            <div class="seccion">
+                <h3>VALORACIÓN AVANZADA DE PERFUSIÓN</h3>
+                
+                <div class="grupo-input">
+                    <label for="tiempoLlenadoCapilar">Tiempo de llenado capilar (segundos)</label>
+                    <select id="tiempoLlenadoCapilar" name="tiempoLlenadoCapilar">
+                        <option value="">Seleccione</option>
+                        <option value="1">≤ 2 segundos - Normal</option>
+                        <option value="2">3 segundos - Levemente prolongado</option>
+                        <option value="3">4-5 segundos - Moderadamente prolongado</option>
+                        <option value="4">> 5 segundos - Gravemente prolongado</option>
+                    </select>
+                </div>
+                
+                <div class="grupo-input">
+                    <label for="coloracionPiel">Coloración piel y mucosas</label>
+                    <select id="coloracionPiel" name="coloracionPiel">
+                        <option value="">Seleccione</option>
+                        <option value="rosada">Rosada - Normal</option>
+                        <option value="palida">Pálida</option>
+                        <option value="cianosisCentral">Cianosis central</option>
+                        <option value="cianosisPeriferica">Cianosis periférica</option>
+                        <option value="moteada">Moteada</option>
+                        <option value="ictericia">Ictericia</option>
+                    </select>
+                </div>
+                
+                <div class="grupo-input">
+                    <label for="temperaturaPeriferica">Temperatura periférica</label>
+                    <select id="temperaturaPeriferica" name="temperaturaPeriferica">
+                        <option value="">Seleccione</option>
+                        <option value="calida">Caliente - Normal</option>
+                        <option value="friaDistal">Fría distal</option>
+                        <option value="friaGeneralizada">Fría generalizada</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="seccion">
+                <h3>VALORACIÓN RESPIRATORIA AVANZADA</h3>
+                
+                <div class="grupo-input">
+                    <label for="musculaturaAccesoria">Uso de musculatura accesoria</label>
+                    <select id="musculaturaAccesoria" name="musculaturaAccesoria">
+                        <option value="">Seleccione</option>
+                        <option value="no">No utiliza</option>
+                        <option value="leve">Uso leve intercostal</option>
+                        <option value="moderado">Uso moderado (esternocleidomastoideo)</option>
+                        <option value="severo">Uso severo con tiraje</option>
+                    </select>
+                </div>
+                
+                <div class="grupo-input">
+                    <label for="sonidosRespiratorios">Sonidos respiratorios</label>
+                    <select id="sonidosRespiratorios" name="sonidosRespiratorios">
+                        <option value="">Seleccione</option>
+                        <option value="normales">Normales</option>
+                        <option value="sibilancias">Sibilancias</option>
+                        <option value="estridor">Estridor</option>
+                        <option value="crepitantes">Crepitantes</option>
+                        <option value="roncus">Roncus</option>
+                        <option value="silente">Silente</option>
+                    </select>
+                </div>
+                
+                <div class="grupo-input">
+                    <label for="posicionPaciente">Posición del paciente</label>
+                    <select id="posicionPaciente" name="posicionPaciente">
+                        <option value="">Seleccione</option>
+                        <option value="sentado">Sentado cómodo</option>
+                        <option value="ortopneica">Ortopneica</option>
+                        <option value="decubito">Decúbito forzado</option>
+                        <option value="fowler">Fowler alta</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="seccion">
+                <h3>ESCALAS DE VALORACIÓN</h3>
+                
+                <div class="grupo-input">
+                    <label for="glasgow">Escala de Glasgow</label>
+                    <select id="glasgow" name="glasgow">
+                        <option value="">Seleccione puntuación</option>
+                        <option value="15">15 - Normal</option>
+                        <option value="14">14 - Alteración leve</option>
+                        <option value="13">13 - Alteración moderada</option>
+                        <option value="12">12 - Alteración moderada/grave</option>
+                        <option value="11">11 - Alteración grave</option>
+                        <option value="10">10 - Alteración grave</option>
+                        <option value="9">9 - Alteración grave</option>
+                        <option value="8">8 - Coma</option>
+                        <option value="7">7 - Coma</option>
+                        <option value="6">6 - Coma profundo</option>
+                        <option value="5">5 - Coma profundo</option>
+                        <option value="4">4 - Coma profundo</option>
+                        <option value="3">3 - Coma profundo</option>
+                    </select>
+                </div>
+                
+                <div class="grupo-input">
+                    <label for="dolor">Dolor (Escala 0-10)</label>
+                    <select id="dolor" name="dolor">
+                        <option value="">Seleccione intensidad</option>
+                        <option value="0">0 - Sin dolor</option>
+                        <option value="1">1 - Muy leve</option>
+                        <option value="2">2 - Leve</option>
+                        <option value="3">3 - Molesto</option>
+                        <option value="4">4 - Moderado</option>
+                        <option value="5">5 - Moderadamente intenso</option>
+                        <option value="6">6 - Intenso</option>
+                        <option value="7">7 - Muy intenso</option>
+                        <option value="8">8 - Muy intenso</option>
+                        <option value="9">9 - Insoportable</option>
+                        <option value="10">10 - El peor dolor imaginable</option>
+                    </select>
+                </div>
+                
+                <div class="grupo-input">
+                    <label for="conciencia">Nivel de conciencia</label>
+                    <select id="conciencia" name="conciencia">
+                        <option value="">Seleccione estado</option>
+                        <option value="alerta">Alerta y orientado</option>
+                        <option value="confuso">Confuso/desorientado</option>
+                        <option value="somnoliento">Somnoliento pero responde</option>
+                        <option value="estupor">Estupor/respuesta al dolor</option>
+                        <option value="coma">Coma/sin respuesta</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="seccion">
+                <h3>VALORACIÓN NEUROLÓGICA AVANZADA</h3>
+                
+                <div class="grupo-input">
+                    <label for="reactividadPupilar">Reactividad pupilar</label>
+                    <select id="reactividadPupilar" name="reactividadPupilar">
+                        <option value="">Seleccione</option>
+                        <option value="normal">Normorreactivas</option>
+                        <option value="lenta">Reactividad lenta</option>
+                        <option value="anisocoria">Anisocoria</option>
+                        <option value="midriasis">Midriasis arreactiva</option>
+                        <option value="miosis">Miosis arreactiva</option>
+                    </select>
+                </div>
+                
+                <div class="grupo-input">
+                    <label for="signosMeningeos">Signos meníngeos</label>
+                    <select id="signosMeningeos" name="signosMeningeos">
+                        <option value="">Seleccione</option>
+                        <option value="negativos">Negativos</option>
+                        <option value="rigidezCuello">Rigidez de cuello</option>
+                        <option value="kernig">Signo de Kernig positivo</option>
+                        <option value="brudzinski">Signo de Brudzinski positivo</option>
+                    </select>
+                </div>
+                
+                <div class="grupo-input">
+                    <label for="deficitMotor">Déficit motor focal</label>
+                    <select id="deficitMotor" name="deficitMotor">
+                        <option value="">Seleccione</option>
+                        <option value="no">Sin déficit</option>
+                        <option value="hemiparesia">Hemiparesia</option>
+                        <option value="monoparesia">Monoparesia</option>
+                        <option value="paraparesia">Paraparesia</option>
+                        <option value="tetraparesia">Tetraparesia</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="seccion">
+                <h3>MOTIVO DE CONSULTA Y SÍNTOMAS</h3>
+                <div class="grupo-input">
+                    <label for="motivo">Motivo principal de consulta</label>
+                    <textarea id="motivo" name="motivo" placeholder="Describa el motivo principal de consulta"></textarea>
+                </div>
+                
+                <div class="grupo-input">
+                    <label for="sintomas">Síntomas asociados</label>
+                    <textarea id="sintomas" name="sintomas" placeholder="Describa otros síntomas presentes"></textarea>
+                </div>
+                
+                <div class="grupo-input">
+                    <label for="antecedentes">Antecedentes relevantes</label>
+                    <textarea id="antecedentes" name="antecedentes" placeholder="Describa antecedentes médicos relevantes"></textarea>
+                </div>
+            </div>
+            
+            <div class="botones">
+                <button type="button" id="btn-reiniciar">Reiniciar formulario</button>
+                <button type="button" id="btn-calcular">Calcular triage con IA Colectiva</button>
+            </div>
+        </form>
+    </div>
+    
+    <div class="resultado" id="resultado-triage" style="display: none;">
+        <h3>RESULTADO DEL TRIAGE</h3>
+        <div class="triage-color" id="color-resultado"></div>
+        <div class="triage-info">
+            <div>
+                <strong>Prioridad:</strong>
+                <span id="prioridad-resultado"></span>
+            </div>
+            <div>
+                <strong>Tiempo espera máximo:</strong>
+                <span id="tiempo-resultado"></span>
+            </div>
+        </div>
+        
+        <div class="recomendacion-ia" id="recomendacion-ia">
+            <div class="cargando-ia" id="cargando-ia">Analizando con IA Colectiva Provincial...</div>
+            <div id="contenido-recomendacion" style="display: none;"></div>
+        </div>
+        
+        <div class="contribucion-ia" id="contribucion-ia" style="display: none;">
+            <!-- Se mostrará la contribución a la IA colectiva -->
+        </div>
+        
+        <div class="diagnostico-enfermeria" id="diagnostico-enfermeria">
+            <!-- Aquí se mostrará el diagnóstico de enfermería -->
+        </div>
+        
+        <div class="informe-completo" id="informe-completo">
+            <!-- Aquí se mostrará el informe completo -->
+        </div>
+        
+        <button class="boton-copiar" id="btn-copiar-informe">Copiar informe para historia clínica</button>
+        <div class="alerta-copiado" id="alerta-copiado">¡Informe copiado al portapapeles!</div>
+    </div>
+    
+    <footer>
+        Diego Distel® - Sistema de IA Colectiva Provincial
+    </footer>
+
+    <script>
+        // =============================================
+        // SISTEMA DE IA COLECTIVA PROVINCIAL
+        // =============================================
+        
+        // CONFIGURACIÓN - ACTUALIZAR CON TU BACKEND
+        const CONFIG_IA_COLECTIVA = {
+            // URL de tu backend - IMPORTANTE: Cambiar por tu servidor
+            apiUrl: 'https://tu-backend-ia-colectiva.com/api',
+            // apiUrl: 'http://localhost:3000/api', // Para desarrollo local
+            
+            // Configuración provincial
+            provincia: 'TU_PROVINCIA',
+            establecimiento: 'FAVALORO_MOLAS',
+            version: '1.0.0'
+        };
+
+        // Sistema principal de IA Colectiva
+        const SistemaIAColectiva = {
+            estadisticas: {
+                totalCasos: 0,
+                usuariosActivos: 0,
+                eficiencia: '0%',
+                ultimaActualizacion: 'Nunca'
+            },
+            
+            // Inicializar el sistema
+            inicializar: async function() {
+                await this.obtenerEstadisticasColectivas();
+                await this.obtenerMejorasIA();
+                this.actualizarUI();
+                setInterval(() => this.actualizarEstadisticas(), 30000); // Actualizar cada 30 seg
+            },
+            
+            // Obtener estadísticas del sistema colectivo
+            obtenerEstadisticasColectivas: async function() {
+                try {
+                    const respuesta = await fetch(`${CONFIG_IA_COLECTIVA.apiUrl}/estadisticas`);
+                    const datos = await respuesta.json();
+                    
+                    this.estadisticas = {
+                        totalCasos: datos.totalCasos || 0,
+                        usuariosActivos: datos.usuariosActivos || 0,
+                        eficiencia: datos.eficiencia || '0%',
+                        ultimaActualizacion: this.formatearFecha(datos.ultimaActualizacion)
+                    };
+                    
+                    this.actualizarEstadoConexion(true);
+                } catch (error) {
+                    console.warn('No se pudo conectar al backend, usando modo local');
+                    this.actualizarEstadoConexion(false);
+                }
+            },
+            
+            // Enviar caso anónimo al sistema colectivo
+            enviarCaso: async function(datos, resultado, diagnosticos) {
+                try {
+                    const casoAnonimizado = {
+                        timestamp: new Date().toISOString(),
+                        edadGrupo: this.agruparEdad(datos.edad),
+                        genero: datos.genero,
+                        signosVitales: this.anonimizarSignos(datos),
+                        resultadoTriage: resultado,
+                        diagnosticos: diagnosticos.map(d => d.codigo),
+                        provincia: CONFIG_IA_COLECTIVA.provincia,
+                        establecimiento: CONFIG_IA_COLECTIVA.establecimiento,
+                        version: CONFIG_IA_COLECTIVA.version
+                    };
+                    
+                    const respuesta = await fetch(`${CONFIG_IA_COLECTIVA.apiUrl}/caso`, {
+                        method: 'POST',
+                        headers: { 
+                            'Content-Type': 'application/json',
+                            'X-API-Version': CONFIG_IA_COLECTIVA.version
+                        },
+                        body: JSON.stringify(casoAnonimizado)
+                    });
+                    
+                    const resultadoEnvio = await respuesta.json();
+                    
+                    // Actualizar estadísticas locales
+                    this.estadisticas.totalCasos = resultadoEnvio.nuevoTotal || this.estadisticas.totalCasos + 1;
+                    this.actualizarUI();
+                    
+                    return resultadoEnvio;
+                    
+                } catch (error) {
+                    console.warn('Error enviando caso a IA colectiva:', error);
+                    return { success: false, modo: 'local' };
+                }
+            },
+            
+            // Obtener mejoras del sistema colectivo
+            obtenerMejorasIA: async function() {
+                try {
+                    const respuesta = await fetch(`${CONFIG_IA_COLECTIVA.apiUrl}/mejoras`);
+                    const mejoras = await respuesta.json();
+                    
+                    // Aplicar mejoras a los algoritmos locales
+                    this.aplicarMejoras(mejoras);
+                    
+                    return mejoras;
+                } catch (error) {
+                    console.warn('Usando IA local sin mejoras colectivas');
+                    return null;
+                }
+            },
+            
+            // Aplicar mejoras aprendidas colectivamente
+            aplicarMejoras: function(mejoras) {
+                if (mejoras && mejoras.umbralesOptimizados) {
+                    // Aquí se aplicarían las mejoras a los algoritmos de triage
+                    console.log('Aplicando mejoras colectivas:', mejoras);
+                    
+                    // Ejemplo: Ajustar umbrales basado en aprendizaje colectivo
+                    if (mejoras.umbralesOptimizados.frecuenciaCardiaca) {
+                        // Los algoritmos de calcularTriage() usarían estos umbrales mejorados
+                    }
+                }
+            },
+            
+            // Utilidades de anonimización
+            agruparEdad: function(edad) {
+                if(!edad || edad === 0) return 'no-especificada';
+                if(edad <= 12) return '0-12';
+                if(edad <= 18) return '13-18';
+                if(edad <= 30) return '19-30';
+                if(edad <= 50) return '31-50';
+                if(edad <= 70) return '51-70';
+                return '71+';
+            },
+            
+            anonimizarSignos: function(datos) {
+                return {
+                    // Solo datos agregados, nunca valores exactos
+                    fcAlterada: datos.frecuenciaCardiaca > 100 || datos.frecuenciaCardiaca < 60,
+                    frAlterada: datos.frecuenciaRespiratoria > 20 || datos.frecuenciaRespiratoria < 12,
+                    tempAlterada: datos.temperatura > 38 || datos.temperatura < 36,
+                    satO2Alterada: datos.saturacionOxigeno < 95,
+                    glasgowAlterado: datos.glasgow < 15,
+                    llenadoCapilarAlterado: datos.tiempoLlenadoCapilar > 2,
+                    perfusionAlterada: datos.coloracionPiel !== 'rosada' && datos.coloracionPiel !== '',
+                    distressRespiratorio: datos.musculaturaAccesoria !== 'no' && datos.musculaturaAccesoria !== ''
+                };
+            },
+            
+            formatearFecha: function(fechaISO) {
+                if (!fechaISO) return 'Nunca';
+                return new Date(fechaISO).toLocaleDateString('es-AR');
+            },
+            
+            actualizarUI: function() {
+                // Actualizar estadísticas en la UI
+                document.getElementById('total-casos').textContent = this.estadisticas.totalCasos.toLocaleString();
+                document.getElementById('usuarios-activos').textContent = this.estadisticas.usuariosActivos;
+                document.getElementById('eficiencia-ia').textContent = this.estadisticas.eficiencia;
+                document.getElementById('ultima-actualizacion').textContent = this.estadisticas.ultimaActualizacion;
+            },
+            
+            actualizarEstadoConexion: function(conectado) {
+                const elemento = document.getElementById('estado-conexion');
+                if (conectado) {
+                    elemento.className = 'estado-conexion conectado';
+                    elemento.innerHTML = '🟢 CONECTADO - IA Colectiva Activa';
+                } else {
+                    elemento.className = 'estado-conexion desconectado';
+                    elemento.innerHTML = '🔴 MODO LOCAL - Sin IA Colectiva';
+                }
+            },
+            
+            actualizarEstadisticas: async function() {
+                await this.obtenerEstadisticasColectivas();
+            }
+        };
+
+        // =============================================
+        // CÓDIGO EXISTENTE DEL SISTEMA DE TRIAGE
+        // =============================================
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('form-triage');
+            const colorTriage = document.getElementById('color-triage');
+            const prioridadTriage = document.getElementById('prioridad-triage');
+            const tiempoTriage = document.getElementById('tiempo-triage');
+            const btnCalcular = document.getElementById('btn-calcular');
+            const btnReiniciar = document.getElementById('btn-reiniciar');
+            const resultadoTriage = document.getElementById('resultado-triage');
+            const colorResultado = document.getElementById('color-resultado');
+            const prioridadResultado = document.getElementById('prioridad-resultado');
+            const tiempoResultado = document.getElementById('tiempo-resultado');
+            const diagnosticoEnfermeria = document.getElementById('diagnostico-enfermeria');
+            const informeCompleto = document.getElementById('informe-completo');
+            const btnCopiarInforme = document.getElementById('btn-copiar-informe');
+            const alertaCopiado = document.getElementById('alerta-copiado');
+            const recomendacionIA = document.getElementById('recomendacion-ia');
+            const cargandoIA = document.getElementById('cargando-ia');
+            const contenidoRecomendacion = document.getElementById('contenido-recomendacion');
+            const contribucionIA = document.getElementById('contribucion-ia');
+            
+            // Inicializar sistema de IA colectiva
+            SistemaIAColectiva.inicializar();
+            
+            // Actualizar triage flotante en tiempo real
+            const inputs = form.querySelectorAll('input, select, textarea');
+            inputs.forEach(input => {
+                input.addEventListener('input', actualizarTriageFlotante);
+                input.addEventListener('change', actualizarTriageFlotante);
+            });
+            
+            function actualizarTriageFlotante() {
+                const datos = obtenerDatosFormulario();
+                const resultado = calcularTriage(datos);
+                
+                colorTriage.style.backgroundColor = resultado.color;
+                prioridadTriage.textContent = resultado.prioridad;
+                tiempoTriage.textContent = resultado.tiempoEspera;
+            }
+            
+            function obtenerDatosFormulario() {
+                const presionArterial = document.getElementById('presion-arterial').value;
+                let presionSistolica = 0;
+                let presionDiastolica = 0;
+                
+                if (presionArterial && presionArterial.includes('/')) {
+                    const partes = presionArterial.split('/');
+                    presionSistolica = parseInt(partes[0]) || 0;
+                    presionDiastolica = parseInt(partes[1]) || 0;
+                }
+                
+                return {
+                    nombre: document.getElementById('nombre').value,
+                    edad: parseInt(document.getElementById('edad').value) || 0,
+                    genero: document.getElementById('genero').value,
+                    frecuenciaCardiaca: parseInt(document.getElementById('frecuencia-cardiaca').value) || 0,
+                    presionArterial: presionArterial,
+                    presionSistolica: presionSistolica,
+                    presionDiastolica: presionDiastolica,
+                    frecuenciaRespiratoria: parseInt(document.getElementById('frecuencia-respiratoria').value) || 0,
+                    temperatura: parseFloat(document.getElementById('temperatura').value) || 0,
+                    saturacionOxigeno: parseInt(document.getElementById('saturacion-oxigeno').value) || 0,
+                    tiempoLlenadoCapilar: parseInt(document.getElementById('tiempoLlenadoCapilar').value) || 0,
+                    coloracionPiel: document.getElementById('coloracionPiel').value,
+                    temperaturaPeriferica: document.getElementById('temperaturaPeriferica').value,
+                    musculaturaAccesoria: document.getElementById('musculaturaAccesoria').value,
+                    sonidosRespiratorios: document.getElementById('sonidosRespiratorios').value,
+                    posicionPaciente: document.getElementById('posicionPaciente').value,
+                    glasgow: parseInt(document.getElementById('glasgow').value) || 15,
+                    dolor: parseInt(document.getElementById('dolor').value) || 0,
+                    conciencia: document.getElementById('conciencia').value,
+                    reactividadPupilar: document.getElementById('reactividadPupilar').value,
+                    signosMeningeos: document.getElementById('signosMeningeos').value,
+                    deficitMotor: document.getElementById('deficitMotor').value,
+                    motivo: document.getElementById('motivo').value,
+                    sintomas: document.getElementById('sintomas').value,
+                    antecedentes: document.getElementById('antecedentes').value
+                };
+            }
+            
+            function calcularTriage(datos) {
+                let puntuacion = 0;
+                
+                // Evaluar signos vitales críticos
+                if (datos.frecuenciaCardiaca > 140 || datos.frecuenciaCardiaca < 50) puntuacion += 3;
+                else if (datos.frecuenciaCardiaca > 120 || datos.frecuenciaCardiaca < 60) puntuacion += 2;
+                else if (datos.frecuenciaCardiaca > 100 || datos.frecuenciaCardiaca < 70) puntuacion += 1;
+                
+                if (datos.presionSistolica < 90 || datos.presionSistolica > 180) puntuacion += 3;
+                else if (datos.presionSistolica < 100 || datos.presionSistolica > 160) puntuacion += 2;
+                
+                if (datos.frecuenciaRespiratoria > 30 || datos.frecuenciaRespiratoria < 10) puntuacion += 3;
+                else if (datos.frecuenciaRespiratoria > 24 || datos.frecuenciaRespiratoria < 12) puntuacion += 2;
+                else if (datos.frecuenciaRespiratoria > 20 || datos.frecuenciaRespiratoria < 14) puntuacion += 1;
+                
+                if (datos.temperatura > 39 || datos.temperatura < 35) puntuacion += 2;
+                else if (datos.temperatura > 38 || datos.temperatura < 36) puntuacion += 1;
+                
+                if (datos.saturacionOxigeno < 90) puntuacion += 3;
+                else if (datos.saturacionOxigeno < 94) puntuacion += 2;
+                else if (datos.saturacionOxigeno < 96) puntuacion += 1;
+                
+                // Evaluar perfusión avanzada
+                if (datos.tiempoLlenadoCapilar >= 4) puntuacion += 3;
+                else if (datos.tiempoLlenadoCapilar === 3) puntuacion += 2;
+                else if (datos.tiempoLlenadoCapilar === 2) puntuacion += 1;
+                
+                if (datos.coloracionPiel === 'cianosisCentral' || datos.coloracionPiel === 'moteada') puntuacion += 3;
+                else if (datos.coloracionPiel === 'cianosisPeriferica') puntuacion += 2;
+                else if (datos.coloracionPiel === 'palida') puntuacion += 1;
+                
+                if (datos.temperaturaPeriferica === 'friaGeneralizada') puntuacion += 2;
+                else if (datos.temperaturaPeriferica === 'friaDistal') puntuacion += 1;
+                
+                // Evaluar respiratorio avanzado
+                if (datos.musculaturaAccesoria === 'severo') puntuacion += 3;
+                else if (datos.musculaturaAccesoria === 'moderado') puntuacion += 2;
+                else if (datos.musculaturaAccesoria === 'leve') puntuacion += 1;
+                
+                if (datos.sonidosRespiratorios === 'estridor' || datos.sonidosRespiratorios === 'silente') puntuacion += 3;
+                else if (datos.sonidosRespiratorios === 'sibilancias') puntuacion += 2;
+                
+                if (datos.posicionPaciente === 'ortopneica') puntuacion += 2;
+                
+                // Evaluar escalas neurológicas
+                if (datos.glasgow < 9) puntuacion += 4;
+                else if (datos.glasgow < 13) puntuacion += 3;
+                else if (datos.glasgow < 15) puntuacion += 1;
+                
+                if (datos.dolor >= 8) puntuacion += 2;
+                else if (datos.dolor >= 5) puntuacion += 1;
+                
+                if (datos.conciencia === 'coma') puntuacion += 4;
+                else if (datos.conciencia === 'estupor') puntuacion += 3;
+                else if (datos.conciencia === 'somnoliento') puntuacion += 2;
+                else if (datos.conciencia === 'confuso') puntuacion += 1;
+                
+                // Evaluar neurológico avanzado
+                if (datos.reactividadPupilar === 'midriasis' || datos.reactividadPupilar === 'miosis') puntuacion += 3;
+                else if (datos.reactividadPupilar === 'anisocoria') puntuacion += 2;
+                else if (datos.reactividadPupilar === 'lenta') puntuacion += 1;
+                
+                if (datos.signosMeningeos !== 'negativos' && datos.signosMeningeos !== '') puntuacion += 2;
+                
+                if (datos.deficitMotor !== 'no' && datos.deficitMotor !== '') puntuacion += 2;
+                
+                // Evaluar motivo de consulta crítico
+                const motivo = datos.motivo.toLowerCase();
+                if (motivo.includes('dolor torácico') || motivo.includes('opresión') || 
+                    motivo.includes('dificultad respiratoria') || motivo.includes('disnea') ||
+                    motivo.includes('traumatismo craneal') || motivo.includes('convulsión') ||
+                    motivo.includes('hemorragia activa') || motivo.includes('intoxicación') ||
+                    motivo.includes('accidente cerebrovascular') || motivo.includes('avc')) {
+                    puntuacion += 2;
+                }
+                
+                // Determinar nivel de triage según puntuación
+                if (puntuacion >= 10) {
+                    return {
+                        color: 'var(--rojo)',
+                        prioridad: 'Rojo - Resucitación',
+                        tiempoEspera: 'Inmediato',
+                        nivel: 1
+                    };
+                } else if (puntuacion >= 7) {
+                    return {
+                        color: 'var(--naranja)',
+                        prioridad: 'Naranja - Emergencia',
+                        tiempoEspera: '10 minutos',
+                        nivel: 2
+                    };
+                } else if (puntuacion >= 4) {
+                    return {
+                        color: 'var(--amarillo)',
+                        prioridad: 'Amarillo - Urgencia',
+                        tiempoEspera: '60 minutos',
+                        nivel: 3
+                    };
+                } else if (puntuacion >= 2) {
+                    return {
+                        color: 'var(--verde)',
+                        prioridad: 'Verde - Urgencia menor',
+                        tiempoEspera: '120 minutos',
+                        nivel: 4
+                    };
+                } else {
+                    return {
+                        color: 'var(--azul)',
+                        prioridad: 'Azul - No urgente',
+                        tiempoEspera: '240 minutos',
+                        nivel: 5
+                    };
+                }
+            }
+            
+            function generarDiagnosticoEnfermeriaAvanzado(datos, resultadoTriage) {
+                let diagnosticos = [];
+                
+                // 00129 - Deterioro de la perfusión tisular periférica
+                if(datos.tiempoLlenadoCapilar > 2 || datos.coloracionPiel === 'palida' || datos.temperaturaPeriferica.includes('fria')) {
+                    diagnosticos.push({
+                        codigo: "00129",
+                        nombre: "Deterioro de la perfusión tisular periférica R/C hipovolemia, disminución del gasto cardíaco M/P tiempo de llenado capilar prolongado, piel pálida/fría",
+                        caracteristicas: `Tiempo llenado capilar: ${datos.tiempoLlenadoCapilar}s, Coloración: ${datos.coloracionPiel}, Temp periférica: ${datos.temperaturaPeriferica}`
+                    });
+                }
+                
+                // 00032 - Patrón respiratorio ineficaz
+                if(datos.musculaturaAccesoria !== 'no' || datos.saturacionOxigeno < 92 || datos.frecuenciaRespiratoria > 24) {
+                    diagnosticos.push({
+                        codigo: "00032",
+                        nombre: "Patrón respiratorio ineficaz R/C fatiga muscular respiratoria, proceso patológico pulmonar M/P uso de musculatura accesoria, taquipnea, hipoxemia",
+                        caracteristicas: `Musculatura accesoria: ${datos.musculaturaAccesoria}, FR: ${datos.frecuenciaRespiratoria}rpm, SatO2: ${datos.saturacionOxigeno}%`
+                    });
+                }
+                
+                // 00281 - Riesgo de estado de shock
+                if(datos.presionSistolica < 90 || datos.frecuenciaCardiaca > 120 || datos.conciencia !== 'alerta') {
+                    diagnosticos.push({
+                        codigo: "00281",
+                        nombre: "Riesgo de estado de shock R/C hipoperfusión tisular, respuesta inflamatoria sistémica M/P hipotensión, taquicardia, alteración del estado mental",
+                        caracteristicas: `TA: ${datos.presionArterial}, FC: ${datos.frecuenciaCardiaca}lpm, Conciencia: ${datos.conciencia}`
+                    });
+                }
+                
+                // 00132 - Dolor agudo
+                if(datos.dolor >= 7) {
+                    diagnosticos.push({
+                        codigo: "00132",
+                        nombre: "Dolor agudo R/C agente lesivo biológico M/P expresión verbal/noverbal de dolor, conductas de protección, cambios parámetros fisiológicos",
+                        caracteristicas: `Intensidad: ${datos.dolor}/10, Conducta: protección, Signos autonómicos presentes`
+                    });
+                }
+                
+                // 00004 - Riesgo de infección
+                if(datos.temperatura > 38.5 || datos.motivo.toLowerCase().includes('fiebre')) {
+                    diagnosticos.push({
+                        codigo: "00004",
+                        nombre: "Riesgo de infección R/C procedimientos invasivos, ruptura de barreras naturales M/P fiebre, leucocitosis, signos de respuesta inflamatoria",
+                        caracteristicas: `Temperatura: ${datos.temperatura}°C, Respuesta inflamatoria sistémica`
+                    });
+                }
+                
+                // 00128 - Deterioro de la conciencia
+                if(datos.glasgow < 15 || datos.conciencia !== 'alerta') {
+                    diagnosticos.push({
+                        codigo: "00128",
+                        nombre: "Deterioro de la conciencia R/C alteración metabólica, proceso intracraneal M/P alteración Glasgow, desorientación, respuesta motora anormal",
+                        caracteristicas: `Glasgow: ${datos.glasgow}/15, Nivel conciencia: ${datos.conciencia}`
+                    });
+                }
+                
+                return diagnosticos;
+            }
+            
+            async function generarRecomendacionIAColectiva(datos, resultadoTriage, diagnosticos) {
+                // Mostrar carga
+                cargandoIA.style.display = 'block';
+                contenidoRecomendacion.style.display = 'none';
+                contenidoRecomendacion.innerHTML = '';
+                
+                try {
+                    // Enviar caso al sistema colectivo y obtener recomendaciones
+                    const resultadoEnvio = await SistemaIAColectiva.enviarCaso(datos, resultadoTriage, diagnosticos);
+                    
+                    let recomendaciones = [];
+                    
+                    if (resultadoEnvio && resultadoEnvio.recomendacionesColectivas) {
+                        // Usar recomendaciones del sistema colectivo
+                        recomendaciones = resultadoEnvio.recomendacionesColectivas;
+                    } else {
+                        // Fallback a recomendaciones locales
+                        recomendaciones = generarRecomendacionesLocales(datos, resultadoTriage, diagnosticos);
+                    }
+                    
+                    // Mostrar contribución a la IA colectiva
+                    if (resultadoEnvio && resultadoEnvio.success) {
+                        contribucionIA.style.display = 'block';
+                        contribucionIA.innerHTML = `
+                            ✅ <strong>Contribución exitosa a la IA Colectiva Provincial</strong><br>
+                            Este caso ayudará a mejorar el sistema para todos los usuarios.<br>
+                            <small>Total de casos en el sistema: ${SistemaIAColectiva.estadisticas.totalCasos.toLocaleString()}</small>
+                        `;
+                    } else {
+                        contribucionIA.style.display = 'block';
+                        contribucionIA.innerHTML = `
+                            ⚠️ <strong>Modo Local Activado</strong><br>
+                            No se pudo conectar al sistema colectivo. Usando IA local.<br>
+                            <small>Los datos no se compartirán para mejorar el sistema.</small>
+                        `;
+                    }
+                    
+                    return recomendaciones;
+                    
+                } catch (error) {
+                    console.error('Error en IA colectiva:', error);
+                    return generarRecomendacionesLocales(datos, resultadoTriage, diagnosticos);
+                }
+            }
+            
+            function generarRecomendacionesLocales(datos, resultadoTriage, diagnosticos) {
+                let recomendaciones = [];
+                
+                // Recomendaciones según nivel de triage
+                switch(resultadoTriage.nivel) {
+                    case 1: // Rojo
+                        recomendaciones.push("🔴 <strong>PRIORIDAD MÁXIMA - RESUCITACIÓN</strong>");
+                        recomendaciones.push("• Canalización inmediata de 2 vías venosas periféricas de grueso calibre");
+                        recomendaciones.push("• Monitorización continua: ECG, SpO2, TA no invasiva");
+                        recomendaciones.push("• Oxigenoterapia de alto flujo o preparación para intubación");
+                        recomendaciones.push("• Solicitud inmediata de equipo de reanimación y médico de guardia");
+                        recomendaciones.push("• Laboratorio STAT: hemograma, gases venosos, lactato, coagulación");
+                        break;
+                        
+                    case 2: // Naranja
+                        recomendaciones.push("🟠 <strong>EMERGENCIA - ATENCIÓN INMEDIATA</strong>");
+                        recomendaciones.push("• Valoración médica en menos de 10 minutos");
+                        recomendaciones.push("• Monitorización: ECG, SpO2, signos vitales cada 5-10 minutos");
+                        recomendaciones.push("• Acceso venoso periférico y extracción de laboratorio");
+                        recomendaciones.push("• Oxigenoterapia según requerimientos");
+                        recomendaciones.push("• Analgesia según protocolo y reevaluación constante");
+                        break;
+                        
+                    case 3: // Amarillo
+                        recomendaciones.push("🟡 <strong>URGENCIA - ATENCIÓN PRIORITARIA</strong>");
+                        recomendaciones.push("• Valoración médica en menos de 60 minutos");
+                        recomendaciones.push("• Control de signos vitales cada 15-30 minutos");
+                        recomendaciones.push("• Manejo sintomático según protocolos establecidos");
+                        recomendaciones.push("• Reevaluación periódica del estado clínico");
+                        recomendaciones.push("• Preparación de estudios complementarios según necesidad");
+                        break;
+                }
+                
+                // Recomendaciones específicas por diagnóstico
+                diagnosticos.forEach(dx => {
+                    if(dx.codigo === "00129") {
+                        recomendaciones.push("• <strong>Perfusión:</strong> Reposición de volumen con cristaloides, mantener extremidades calientes");
+                    }
+                    if(dx.codigo === "00032") {
+                        recomendaciones.push("• <strong>Respiratorio:</strong> Posición Fowler, oxigenoterapia titulada, preparación para VNI");
+                    }
+                    if(dx.codigo === "00132") {
+                        recomendaciones.push("• <strong>Dolor:</strong> Analgesia escalonada según EVA, reevaluación cada 15-30 min");
+                    }
+                });
+                
+                // Recomendaciones según signos de alarma
+                if(datos.reactividadPupilar !== 'normal') {
+                    recomendaciones.push("• <strong>Neurológico:</strong> Valoración neuroquirúrgica urgente, TAC craneal");
+                }
+                
+                if(datos.signosMeningeos !== 'negativos') {
+                    recomendaciones.push("• <strong>Meningeo:</strong> Punción lumbar diferida, antibioticoterapia empírica inmediata");
+                }
+                
+                return recomendaciones;
+            }
+            
+            function generarInformeCompleto(datos, resultadoTriage, diagnosticos) {
+                let informeHTML = '<h4>INFORME DE VALORACIÓN DE ENFERMERÍA - TRIAGE AVANZADO</h4>';
+                
+                // Datos del paciente
+                informeHTML += '<div class="informe-seccion">';
+                informeHTML += '<h4>DATOS DEL PACIENTE</h4>';
+                informeHTML += `<p><strong>Nombre:</strong> ${datos.nombre || 'No registrado'}</p>`;
+                informeHTML += `<p><strong>Edad:</strong> ${datos.edad || 'No registrada'} años</p>`;
+                informeHTML += `<p><strong>Género:</strong> ${datos.genero || 'No registrado'}</p>`;
+                informeHTML += '</div>';
+                
+                // Signos vitales alterados
+                const signosAlterados = obtenerSignosAlterados(datos);
+                informeHTML += '<div class="informe-seccion">';
+                informeHTML += '<h4>SIGNOS VITALES ALTERADOS</h4>';
+                if (signosAlterados.length > 0) {
+                    signosAlterados.forEach(signo => {
+                        informeHTML += `<p>• ${signo}</p>`;
+                    });
+                } else {
+                    informeHTML += '<p>No se registran signos vitales alterados</p>';
+                }
+                informeHTML += '</div>';
+                
+                // Valoración avanzada alterada
+                const valoracionAvanzada = obtenerValoracionAvanzada(datos);
+                informeHTML += '<div class="informe-seccion">';
+                informeHTML += '<h4>VALORACIÓN AVANZADA ALTERADA</h4>';
+                if (valoracionAvanzada.length > 0) {
+                    valoracionAvanzada.forEach(item => {
+                        informeHTML += `<p>• ${item}</p>`;
+                    });
+                } else {
+                    informeHTML += '<p>No se registran alteraciones en valoración avanzada</p>';
+                }
+                informeHTML += '</div>';
+                
+                // Escalas alteradas
+                const escalasAlteradas = obtenerEscalasAlteradas(datos);
+                informeHTML += '<div class="informe-seccion">';
+                informeHTML += '<h4>ESCALAS DE VALORACIÓN ALTERADAS</h4>';
+                if (escalasAlteradas.length > 0) {
+                    escalasAlteradas.forEach(escala => {
+                        informeHTML += `<p>• ${escala}</p>`;
+                    });
+                } else {
+                    informeHTML += '<p>No se registran escalas alteradas</p>';
+                }
+                informeHTML += '</div>';
+                
+                // Motivo de consulta y síntomas
+                informeHTML += '<div class="informe-seccion">';
+                informeHTML += '<h4>MOTIVO DE CONSULTA Y SÍNTOMAS</h4>';
+                informeHTML += `<p><strong>Motivo principal:</strong> ${datos.motivo || 'No especificado'}</p>`;
+                informeHTML += `<p><strong>Síntomas asociados:</strong> ${datos.sintomas || 'No especificados'}</p>`;
+                informeHTML += `<p><strong>Antecedentes relevantes:</strong> ${datos.antecedentes || 'No especificados'}</p>`;
+                informeHTML += '</div>';
+                
+                // Resultado del triage
+                informeHTML += '<div class="informe-seccion">';
+                informeHTML += '<h4>RESULTADO DE TRIAGE</h4>';
+                informeHTML += `<p><strong>Nivel de prioridad:</strong> ${resultadoTriage.prioridad}</p>`;
+                informeHTML += `<p><strong>Tiempo de espera máximo:</strong> ${resultadoTriage.tiempoEspera}</p>`;
+                informeHTML += '</div>';
+                
+                // Diagnósticos de enfermería
+                informeHTML += '<div class="informe-seccion">';
+                informeHTML += '<h4>DIAGNÓSTICOS DE ENFERMERÍA (NANDA 2025)</h4>';
+                diagnosticos.forEach(dx => {
+                    informeHTML += `<p><strong>${dx.codigo} - ${dx.nombre}</strong></p>`;
+                    informeHTML += `<p><em>Características definitorias:</em> ${dx.caracteristicas}</p>`;
+                });
+                informeHTML += '</div>';
+                
+                return informeHTML;
+            }
+            
+            function obtenerSignosAlterados(datos) {
+                const signosAlterados = [];
+                
+                if (datos.frecuenciaCardiaca > 100 || datos.frecuenciaCardiaca < 60) {
+                    signosAlterados.push(`Frecuencia cardíaca: ${datos.frecuenciaCardiaca} lpm (alterada)`);
+                }
+                
+                if (datos.presionSistolica > 140 || datos.presionSistolica < 100) {
+                    signosAlterados.push(`Presión arterial: ${datos.presionArterial} mmHg (alterada)`);
+                }
+                
+                if (datos.frecuenciaRespiratoria > 20 || datos.frecuenciaRespiratoria < 12) {
+                    signosAlterados.push(`Frecuencia respiratoria: ${datos.frecuenciaRespiratoria} rpm (alterada)`);
+                }
+                
+                if (datos.temperatura > 38 || datos.temperatura < 36) {
+                    signosAlterados.push(`Temperatura: ${datos.temperatura} °C (alterada)`);
+                }
+                
+                if (datos.saturacionOxigeno < 95) {
+                    signosAlterados.push(`Saturación de O2: ${datos.saturacionOxigeno}% (alterada)`);
+                }
+                
+                return signosAlterados;
+            }
+            
+            function obtenerValoracionAvanzada(datos) {
+                const valoracion = [];
+                
+                if (datos.tiempoLlenadoCapilar > 2) {
+                    valoracion.push(`Tiempo llenado capilar: ${datos.tiempoLlenadoCapilar}s (prolongado)`);
+                }
+                
+                if (datos.coloracionPiel !== 'rosada' && datos.coloracionPiel !== '') {
+                    valoracion.push(`Coloración piel: ${datos.coloracionPiel} (alterada)`);
+                }
+                
+                if (datos.temperaturaPeriferica.includes('fria')) {
+                    valoracion.push(`Temperatura periférica: ${datos.temperaturaPeriferica} (alterada)`);
+                }
+                
+                if (datos.musculaturaAccesoria !== 'no' && datos.musculaturaAccesoria !== '') {
+                    valoracion.push(`Uso musculatura accesoria: ${datos.musculaturaAccesoria} (signo de distress)`);
+                }
+                
+                if (datos.sonidosRespiratorios !== 'normales' && datos.sonidosRespiratorios !== '') {
+                    valoracion.push(`Sonidos respiratorios: ${datos.sonidosRespiratorios} (alterados)`);
+                }
+                
+                if (datos.reactividadPupilar !== 'normal' && datos.reactividadPupilar !== '') {
+                    valoracion.push(`Reactividad pupilar: ${datos.reactividadPupilar} (alterada)`);
+                }
+                
+                return valoracion;
+            }
+            
+            function obtenerEscalasAlteradas(datos) {
+                const escalasAlteradas = [];
+                
+                if (datos.glasgow < 15) {
+                    escalasAlteradas.push(`Escala de Glasgow: ${datos.glasgow}/15 (alterada)`);
+                }
+                
+                if (datos.dolor >= 5) {
+                    escalasAlteradas.push(`Escala del dolor: ${datos.dolor}/10 (dolor significativo)`);
+                }
+                
+                if (datos.conciencia !== 'alerta' && datos.conciencia !== '') {
+                    let textoConciencia = '';
+                    switch(datos.conciencia) {
+                        case 'confuso': textoConciencia = 'Confuso/desorientado'; break;
+                        case 'somnoliento': textoConciencia = 'Somnoliento pero responde'; break;
+                        case 'estupor': textoConciencia = 'Estupor/respuesta al dolor'; break;
+                        case 'coma': textoConciencia = 'Coma/sin respuesta'; break;
+                    }
+                    escalasAlteradas.push(`Nivel de conciencia: ${textoConciencia} (alterado)`);
+                }
+                
+                return escalasAlteradas;
+            }
+            
+            function generarTextoParaCopiar(datos, resultadoTriage, diagnosticos) {
+                let texto = 'INFORME DE VALORACIÓN DE ENFERMERÍA - TRIAGE AVANZADO\n\n';
+                
+                // Datos del paciente
+                texto += 'DATOS DEL PACIENTE:\n';
+                texto += `Nombre: ${datos.nombre || 'No registrado'}\n`;
+                texto += `Edad: ${datos.edad || 'No registrada'} años\n`;
+                texto += `Género: ${datos.genero || 'No registrado'}\n\n`;
+                
+                // Signos vitales alterados
+                const signosAlterados = obtenerSignosAlterados(datos);
+                texto += 'SIGNOS VITALES ALTERADOS:\n';
+                if (signosAlterados.length > 0) {
+                    signosAlterados.forEach(signo => {
+                        texto += `• ${signo}\n`;
+                    });
+                } else {
+                    texto += 'No se registran signos vitales alterados\n';
+                }
+                texto += '\n';
+                
+                // Valoración avanzada
+                const valoracionAvanzada = obtenerValoracionAvanzada(datos);
+                texto += 'VALORACIÓN AVANZADA ALTERADA:\n';
+                if (valoracionAvanzada.length > 0) {
+                    valoracionAvanzada.forEach(item => {
+                        texto += `• ${item}\n`;
+                    });
+                } else {
+                    texto += 'No se registran alteraciones en valoración avanzada\n';
+                }
+                texto += '\n';
+                
+                // Escalas alteradas
+                const escalasAlteradas = obtenerEscalasAlteradas(datos);
+                texto += 'ESCALAS DE VALORACIÓN ALTERADAS:\n';
+                if (escalasAlteradas.length > 0) {
+                    escalasAlteradas.forEach(escala => {
+                        texto += `• ${escala}\n`;
+                    });
+                } else {
+                    texto += 'No se registran escalas alteradas\n';
+                }
+                texto += '\n';
+                
+                // Motivo de consulta y síntomas
+                texto += 'MOTIVO DE CONSULTA Y SÍNTOMAS:\n';
+                texto += `Motivo principal: ${datos.motivo || 'No especificado'}\n`;
+                texto += `Síntomas asociados: ${datos.sintomas || 'No especificados'}\n`;
+                texto += `Antecedentes relevantes: ${datos.antecedentes || 'No especificados'}\n\n`;
+                
+                // Resultado del triage
+                texto += 'RESULTADO DE TRIAGE:\n';
+                texto += `Nivel de prioridad: ${resultadoTriage.prioridad}\n`;
+                texto += `Tiempo de espera máximo: ${resultadoTriage.tiempoEspera}\n\n`;
+                
+                // Diagnósticos de enfermería
+                texto += 'DIAGNÓSTICOS DE ENFERMERÍA (NANDA 2025):\n';
+                diagnosticos.forEach(dx => {
+                    texto += `${dx.codigo} - ${dx.nombre}\n`;
+                    texto += `Características definitorias: ${dx.caracteristicas}\n\n`;
+                });
+                
+                texto += `Complejo Sanitario Favaloro Molas - ${new Date().toLocaleDateString()}`;
+                
+                return texto;
+            }
+            
+            btnCalcular.addEventListener('click', async function() {
+                const datos = obtenerDatosFormulario();
+                const resultado = calcularTriage(datos);
+                const diagnosticos = generarDiagnosticoEnfermeriaAvanzado(datos, resultado);
+                const informeHTML = generarInformeCompleto(datos, resultado, diagnosticos);
+                const textoParaCopiar = generarTextoParaCopiar(datos, resultado, diagnosticos);
+                
+                // Mostrar resultado
+                colorResultado.style.backgroundColor = resultado.color;
+                prioridadResultado.textContent = resultado.prioridad;
+                tiempoResultado.textContent = resultado.tiempoEspera;
+                
+                // Mostrar diagnósticos
+                let textoDiagnosticos = "<strong>DIAGNÓSTICOS DE ENFERMERÍA (NANDA 2025):</strong><br>";
+                diagnosticos.forEach(dx => {
+                    textoDiagnosticos += `<br><strong>${dx.codigo} - ${dx.nombre}</strong><br>`;
+                    textoDiagnosticos += `<em>Características definitorias:</em> ${dx.caracteristicas}<br>`;
+                });
+                diagnosticoEnfermeria.innerHTML = textoDiagnosticos;
+                
+                informeCompleto.innerHTML = informeHTML;
+                
+                // Guardar texto para copiar
+                btnCopiarInforme.dataset.texto = textoParaCopiar;
+                
+                // Generar recomendación con IA Colectiva
+                const recomendaciones = await generarRecomendacionIAColectiva(datos, resultado, diagnosticos);
+                
+                // Mostrar recomendación
+                cargandoIA.style.display = 'none';
+                contenidoRecomendacion.style.display = 'block';
+                contenidoRecomendacion.innerHTML = `<strong>RECOMENDACIONES ASISTENCIALES (IA COLECTIVA):</strong><br><br>${recomendaciones.join('<br>')}`;
+                
+                resultadoTriage.style.display = 'block';
+                
+                // Desplazar hacia el resultado
+                resultadoTriage.scrollIntoView({ behavior: 'smooth' });
+            });
+            
+            btnCopiarInforme.addEventListener('click', function() {
+                const texto = this.dataset.texto;
+                
+                // Usar la API del portapapeles
+                navigator.clipboard.writeText(texto).then(function() {
+                    alertaCopiado.style.display = 'block';
+                    setTimeout(function() {
+                        alertaCopiado.style.display = 'none';
+                    }, 3000);
+                }, function(err) {
+                    console.error('Error al copiar: ', err);
+                    // Fallback para navegadores más antiguos
+                    const textArea = document.createElement('textarea');
+                    textArea.value = texto;
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textArea);
+                    
+                    alertaCopiado.style.display = 'block';
+                    setTimeout(function() {
+                        alertaCopiado.style.display = 'none';
+                    }, 3000);
+                });
+            });
+            
+            btnReiniciar.addEventListener('click', function() {
+                form.reset();
+                colorTriage.style.backgroundColor = 'var(--gris)';
+                prioridadTriage.textContent = 'No determinado';
+                tiempoTriage.textContent = '-';
+                resultadoTriage.style.display = 'none';
+                contribucionIA.style.display = 'none';
+            });
+            
+            // Inicializar triage flotante
+            actualizarTriageFlotante();
+        });
+    </script>
+</body>
+</html>
